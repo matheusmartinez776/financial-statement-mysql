@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: demo_ci_password
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify stored procedure
+        env:
+          MYSQL_PWD: demo_ci_password
+        run: |
+          for f in sql/01_schema.sql sql/02_seed.sql sql/03_procedure.sql; do
+            mysql -h 127.0.0.1 -u root < "$f"
+          done
+          actual=$(mysql -h 127.0.0.1 -u root -N -B financial_statement_demo -e "CALL EP_ExtratoConta(1, '2025-10-15')")
+          test "$(printf '%s\n' "$actual" | head -n1)" = "$(printf '1\t1200.00')"
+          test "$(printf '%s\n' "$actual" | wc -l)" -eq 3
+          actual=$(mysql -h 127.0.0.1 -u root -N -B financial_statement_demo -e "CALL EP_ExtratoConta(2, '2025-10-01')")
+          test "$(printf '%s\n' "$actual" | head -n1)" = "$(printf '2\t700.00')"
+          test "$(printf '%s\n' "$actual" | wc -l)" -eq 4
