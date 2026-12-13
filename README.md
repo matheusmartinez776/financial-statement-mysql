@@ -1,5 +1,7 @@
 # Financial Statement with MySQL
 
+[![CI](https://github.com/matheusmartinez776/financial-statement-mysql/actions/workflows/ci.yml/badge.svg)](https://github.com/matheusmartinez776/financial-statement-mysql/actions/workflows/ci.yml)
+
 An academic database project based on the 2025 Interdisciplinary Integrated Project in Systems Analysis and Development at Anhanguera University.
 
 ## Overview
@@ -39,3 +41,8 @@ See [manual test cases](tests/manual-tests.md). Expected results are documented;
 ## Academic provenance
 
 Adapted from section 2.4 of the original 2025 academic report. The original Portuguese identifiers and core procedure logic are retained. The scripts were reorganized with AI assistance, demo account names anonymized, destructive database reset removed, and deterministic ordering added for tied timestamps. This is an educational demonstration, not production banking software.
+
+## Continuous integration
+
+GitHub Actions runs the project checks on pushes and pull requests. See the linked workflow for actual results. A configured workflow does not imply passing tests.
+Positive transaction amounts are enforced on newly created schemas (MySQL 8.0.16+); existing schemas require a separate migration. CI checks balances and row counts for two demo accounts.
